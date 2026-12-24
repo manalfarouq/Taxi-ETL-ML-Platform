@@ -15,6 +15,15 @@ services:
     volumes:
       - postgres-db:/var/lib/postgresql/data
 
+  # Airflow n'écrit pas avec ton utilisateur : ouvre les droits de ses dossiers
+  airflow-permissions:
+    image: postgres:16
+    user: root
+    entrypoint: ["chmod", "-R", "a+rwX", "/logs", "/data"]
+    volumes:
+      - ./logs:/logs
+      - ./data:/data
+
   airflow-init:
     build: .
     container_name: airflow-init
@@ -49,6 +58,8 @@ services:
         airflow webserver
       "
     depends_on:
+      airflow-permissions:
+        condition: service_completed_successfully
       airflow-init:
         condition: service_completed_successfully
       postgres:
