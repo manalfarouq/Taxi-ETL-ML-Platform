@@ -1,7 +1,8 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    SK: str
+    SK: str = Field(min_length=1)
     ALG: str = "HS256"
     HF_TOKEN: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
