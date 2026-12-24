@@ -72,11 +72,10 @@ Documentation interactive : `http://localhost:8000/docs`. `docker compose up` d�
 
 ## Tests
 
-`pytest` lance trois tests de l'API. Ils demandent une base PostgreSQL démarrée et le modèle entraîné ; ils créent leur propre compte, avec un mot de passe aléatoire.
+`pytest` lance cinq tests de l'API. Ils demandent une base PostgreSQL démarrée et le modèle entraîné ; ils créent leur propre compte, avec un mot de passe aléatoire.
 
 ## Limites
 
 - Fuite de données décrite plus haut.
-- Les mots de passe sont enregistrés en clair : à hacher avant tout usage réel.
 - Le DAG Airflow couvre l'étape Bronze ; Silver et l'entraînement restent dans le notebook.
 - `api.py`, à la racine, est un ancien essai qui n'est pas utilisé par l'application.

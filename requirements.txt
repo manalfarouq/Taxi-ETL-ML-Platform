@@ -1,7 +1,7 @@
 # Airflow DB
 psycopg2-binary
 
-Spark
+# Spark
 pyspark
 
 pandas
@@ -20,4 +20,5 @@ httpx
 pydantic
 pydantic-settings
 python-jose[cryptography]
+argon2-cffi
 

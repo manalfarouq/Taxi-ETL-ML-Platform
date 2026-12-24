@@ -5,7 +5,9 @@ import secrets
 
 import pytest
 from fastapi.testclient import TestClient
+from app.db.db_connection import SessionLocal
 from app.main import app
+from app.models.user import User
 
 client = TestClient(app)
 
@@ -38,6 +40,30 @@ def test_register():
     response = client.post("/auth/register", json=nouveau_compte())
     assert response.status_code == 200
     assert "user_id" in response.json()
+
+
+def mot_de_passe_enregistre(username):
+    with SessionLocal() as db:
+        return db.query(User).filter(User.username == username).one().password
+
+
+def test_mot_de_passe_hache(compte):
+    """Le mot de passe n'est jamais enregistré en clair"""
+    assert mot_de_passe_enregistre(compte["username"]).startswith("$argon2")
+    mauvais = client.post("/auth/login", json={**compte, "password": "faux"})
+    assert mauvais.status_code == 401
+
+
+def test_ancien_compte_converti():
+    """Un ancien compte en clair se connecte encore, puis est haché"""
+    ancien = nouveau_compte()
+    with SessionLocal() as db:
+        db.add(User(**ancien))
+        db.commit()
+    assert client.post("/auth/login", json={**ancien, "password": "faux"}).status_code == 401
+    assert client.post("/auth/login", json=ancien).status_code == 200
+    assert mot_de_passe_enregistre(ancien["username"]).startswith("$argon2")
+    assert client.post("/auth/login", json=ancien).status_code == 200
 
 
 # ===== TESTS PREDICTION =====
