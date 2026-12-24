@@ -1,6 +1,8 @@
 """
 Tests unitaires pour l'API
 """
+import secrets
+
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
@@ -8,14 +10,23 @@ from app.main import app
 client = TestClient(app)
 
 
+def nouveau_compte():
+    """Identifiants jetables : aucun mot de passe écrit dans le code"""
+    return {"username": f"test_{secrets.token_hex(8)}", "password": secrets.token_urlsafe(16)}
+
+
+@pytest.fixture(scope="module")
+def compte():
+    identifiants = nouveau_compte()
+    assert client.post("/auth/register", json=identifiants).status_code == 200
+    return identifiants
+
+
 # ===== TESTS AUTHENTIFICATION =====
 
-def test_login_success():
+def test_login_success(compte):
     """Test login avec credentials valides"""
-    response = client.post("/auth/login", json={
-        "username": "admin",
-        "password": "admin123"
-    })
+    response = client.post("/auth/login", json=compte)
     assert response.status_code == 200
     assert "access_token" in response.json()
     assert response.json()["token_type"] == "bearer"
@@ -24,10 +35,7 @@ def test_login_success():
 
 def test_register():
     """Test création utilisateur"""
-    response = client.post("/auth/register", json={
-        "username": "testuser",
-        "password": "testpass"
-    })
+    response = client.post("/auth/register", json=nouveau_compte())
     assert response.status_code == 200
     assert "user_id" in response.json()
 
@@ -35,13 +43,10 @@ def test_register():
 # ===== TESTS PREDICTION =====
 
 
-def test_prediction_with_auth():
+def test_prediction_with_auth(compte):
     """Test prédiction avec authentification"""
     # D'abord login
-    login = client.post("/auth/login", json={
-        "username": "admin",
-        "password": "admin123"
-    })
+    login = client.post("/auth/login", json=compte)
     token = login.json()["access_token"]
     
     # Puis prédiction

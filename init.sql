@@ -1,8 +1,9 @@
 -- Créer la base de données
 CREATE DATABASE taxi_nyc;
 
--- Créer un nouvel utilisateur
-CREATE USER taxi_user WITH PASSWORD 'ton_mot_de_passe_securise';
+-- Créer un nouvel utilisateur ; son mot de passe vient de la variable DB_PASSWORD
+\set db_password `printf '%s' "$DB_PASSWORD"`
+CREATE USER taxi_user WITH PASSWORD :'db_password';
 
 -- Donner tous les droits sur la base taxi_nyc
 GRANT ALL PRIVILEGES ON DATABASE taxi_nyc TO taxi_user;

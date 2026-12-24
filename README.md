@@ -43,12 +43,13 @@ Prérequis : Python 3.11, Java 17, PostgreSQL.
 git clone https://github.com/manalfarouq/Taxi-ETL-ML-Platform.git
 cd Taxi-ETL-ML-Platform
 pip install -r requirements.txt
-cp .env.example .env        # renseigner la base et la clé JWT
+cp .env.example .env        # remplir les mots de passe et la clé JWT
+set -a; . ./.env; set +a    # init.sql lit DB_PASSWORD
 psql -U postgres -f init.sql
 python -c "from app.db.db_connection import Base, engine; import app.models.prediction, app.models.user; Base.metadata.create_all(engine)"
 ```
 
-La dernière ligne crée la table des prédictions. L'utilisateur et le mot de passe de `.env` doivent correspondre à ceux de `init.sql`.
+La dernière ligne crée la table des prédictions. `init.sql` crée l'utilisateur `taxi_user` avec le mot de passe `DB_PASSWORD` de `.env`.
 
 1. Télécharger un mois de trajets « Yellow Taxi » (Parquet) sur le site de la TLC.
 2. Exécuter `ML/notebook/main.ipynb` : il produit la table Silver et le modèle, qui n'est pas versionné.
@@ -71,7 +72,7 @@ Documentation interactive : `http://localhost:8000/docs`. `docker compose up` d�
 
 ## Tests
 
-`pytest` lance trois tests de l'API. Ils demandent une base PostgreSQL démarrée, un compte de test et le modèle entraîné.
+`pytest` lance trois tests de l'API. Ils demandent une base PostgreSQL démarrée et le modèle entraîné ; ils créent leur propre compte, avec un mot de passe aléatoire.
 
 ## Limites
 

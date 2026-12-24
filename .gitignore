@@ -16,7 +16,8 @@ build/
 
 # Environment
 .env
-.env.local
+.env.*
+!.env.example
 
 # Data (trop volumineux)
 data/bronze/*.parquet
