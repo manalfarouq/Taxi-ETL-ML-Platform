@@ -1,3 +1,5 @@
+import os
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col,hour,month,dayofweek,unix_timestamp
 
@@ -69,7 +71,7 @@ def write_to_postgres(df):
         .option("url", "jdbc:postgresql://postgres:5432/taxi")
         .option("dbtable", "silver_taxi_trips")
         .option("user", "taxi")
-        .option("password", "taxi")
+        .option("password", os.environ["TAXI_DB_PASSWORD"])
         .mode("overwrite")
         .save()
     )
@@ -87,7 +89,7 @@ def train_model():
     from sklearn.ensemble import RandomForestRegressor
     import joblib
 
-    engine = create_engine("postgresql://taxi:taxi@postgres:5432/taxi")
+    engine = create_engine(f"postgresql://taxi:{os.environ['TAXI_DB_PASSWORD']}@postgres:5432/taxi")
     df = pd.read_sql("SELECT * FROM silver_taxi_trips", engine)
 
     X = df[
