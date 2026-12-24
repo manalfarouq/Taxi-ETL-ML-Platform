@@ -7,6 +7,9 @@ CREATE USER taxi_user WITH PASSWORD 'ton_mot_de_passe_securise';
 -- Donner tous les droits sur la base taxi_nyc
 GRANT ALL PRIVILEGES ON DATABASE taxi_nyc TO taxi_user;
 
+-- Se placer dans la base taxi_nyc avant de créer les tables
+\c taxi_nyc
+
 -- Donner les droits sur le schéma public
 GRANT ALL ON SCHEMA public TO taxi_user;
 
@@ -46,3 +49,7 @@ CREATE TABLE taxi_trips (
     trip_duration DOUBLE PRECISION,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Donner les droits sur les tables à l'utilisateur de l'application
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO taxi_user;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO taxi_user;
